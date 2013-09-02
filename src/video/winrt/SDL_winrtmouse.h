@@ -20,11 +20,20 @@
 */
 #include "SDL_config.h"
 
-#ifndef _SDL_windowsmouse_h
-#define _SDL_windowsmouse_h
+#ifndef _SDL_winrtmouse_h
+#define _SDL_winrtmouse_h
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 extern void WINRT_InitMouse(_THIS);
 extern void WINRT_QuitMouse(_THIS);
+extern SDL_bool WINRT_UsingRelativeMouseMode;
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _SDL_windowsmouse_h */
 
