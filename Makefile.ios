@@ -116,7 +116,7 @@ INSTALLDIR=`$(PLATFORM_CONFIG) --installdir`
 INSTALL_HEADERS=$(wildcard include/*.h)
 	
 ifeq ($(CUSTOM_PLATFORM_CONFIG),)
-PLATFORM_CONFIG=../../ios_platform_config.sh
+PLATFORM_CONFIG=../ios_platform_config.sh
 else
 PLATFORM_CONFIG=$(CUSTOM_PLATFORM_CONFIG)
 endif
