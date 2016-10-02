@@ -87,7 +87,6 @@ SRCS=\
 	./src/render/opengles2/SDL_render_gles2.c \
 	./src/render/opengles2/SDL_shaders_gles2.c \
 	./src/SDL_log.c \
-	./src/audio/coreaudio/SDL_coreaudio.c \
 	./src/render/software/SDL_rotate.c \
 	./src/events/SDL_dropevents.c \
 	./src/joystick/SDL_gamecontroller.c \
@@ -107,7 +106,9 @@ MSRCS=\
 	./src/video/uikit/SDL_uikitviewcontroller.m \
 	./src/video/uikit/SDL_uikitmodes.m \
 	./src/video/uikit/SDL_uikitmessagebox.m \
-	./src/filesystem/cocoa/SDL_sysfilesystem.m
+	./src/filesystem/cocoa/SDL_sysfilesystem.m \
+	./src/audio/coreaudio/SDL_coreaudio.m \
+	./src/video/uikit/SDL_uikitclipboard.m
 
 INSTALLDIR_HEADERS=libSDL2/include/
 INSTALLDIR_LIBRARY=libSDL2/libcombined/
