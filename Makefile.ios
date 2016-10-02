@@ -110,17 +110,17 @@ MSRCS=\
 	./src/audio/coreaudio/SDL_coreaudio.m \
 	./src/video/uikit/SDL_uikitclipboard.m
 
-INSTALLDIR_HEADERS=libSDL2/include/
-INSTALLDIR_LIBRARY=libSDL2/libcombined/
-INSTALLDIR=`$(PLATFORM_CONFIG) --installdir`
-INSTALL_HEADERS=$(wildcard include/*.h)
-	
 ifeq ($(CUSTOM_PLATFORM_CONFIG),)
 PLATFORM_CONFIG=../ios_platform_config.sh
 else
 PLATFORM_CONFIG=$(CUSTOM_PLATFORM_CONFIG)
 endif
 
+INSTALLDIR_HEADERS=libSDL2/include/
+INSTALLDIR_LIBRARY=libSDL2/libcombined/
+INSTALLDIR=`$(PLATFORM_CONFIG) --installdir`
+INSTALL_HEADERS=$(wildcard include/*.h)
+	
 STD_CFLAGS_PHONE = `$(PLATFORM_CONFIG) --cflags`
 STD_CXXFLAGS_PHONE = `$(PLATFORM_CONFIG) --cxxflags`
 STD_COBJFLAGS_PHONE = `$(PLATFORM_CONFIG) --cobjflags`

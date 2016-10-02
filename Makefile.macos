@@ -128,17 +128,17 @@ MSRCS=\
 	./src/video/cocoa/SDL_cocoamousetap.m \
 	./src/filesystem/cocoa/SDL_sysfilesystem.m
 
+ifeq ($(CUSTOM_PLATFORM_CONFIG),)
+PLATFORM_CONFIG=../macos_platform_config.sh
+else
+PLATFORM_CONFIG=$(CUSTOM_PLATFORM_CONFIG)
+endif
+
 INSTALLDIR_HEADERS=libSDL2/include/
 INSTALLDIR_LIBRARY=libSDL2/libcombined/
 INSTALLDIR=`$(PLATFORM_CONFIG) --installdir`
 INSTALL_HEADERS=$(wildcard include/*.h)
 	
-ifeq ($(CUSTOM_PLATFORM_CONFIG),)
-PLATFORM_CONFIG=../../macos_platform_config.sh
-else
-PLATFORM_CONFIG=$(CUSTOM_PLATFORM_CONFIG)
-endif
-
 STD_CFLAGS    = `$(PLATFORM_CONFIG) --cflags`
 STD_CXXFLAGS  = `$(PLATFORM_CONFIG) --cxxflags`
 STD_COBJFLAGS = `$(PLATFORM_CONFIG) --cobjflags`
