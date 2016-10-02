@@ -67,7 +67,8 @@ extern "C" {
 #include "SDL_winrtmouse_c.h"
 #include "SDL_main.h"
 #include "SDL_system.h"
-//#include "SDL_log.h"
+#include "SDL_hints.h"
+#include "SDL_log.h"
 
 
 /* Initialization/Query functions */
@@ -83,6 +84,7 @@ static void WINRT_SetWindowSize(_THIS, SDL_Window * window);
 static void WINRT_SetWindowFullscreen(_THIS, SDL_Window * window, SDL_VideoDisplay * display, SDL_bool fullscreen);
 static void WINRT_DestroyWindow(_THIS, SDL_Window * window);
 static SDL_bool WINRT_GetWindowWMInfo(_THIS, SDL_Window * window, SDL_SysWMinfo * info);
+static int WINRT_GetDisplayDPI(_THIS, SDL_VideoDisplay * sdl_display, float * ddpi, float * hdpi, float * vdpi);
 
 
 /* Misc functions */
@@ -148,6 +150,7 @@ WINRT_CreateDevice(int devindex)
     device->PumpEvents = WINRT_PumpEvents;
     device->GetWindowWMInfo = WINRT_GetWindowWMInfo;
     device->SuspendScreenSaver = WINRT_SuspendScreenSaver;
+    device->GetDisplayDPI = WINRT_GetDisplayDPI;
 
 #if NTDDI_VERSION >= NTDDI_WIN10
     device->HasScreenKeyboardSupport = WINRT_HasScreenKeyboardSupport;
@@ -729,14 +732,33 @@ WINRT_SetWindowFullscreen(_THIS, SDL_Window * window, SDL_VideoDisplay * display
 #if NTDDI_VERSION >= NTDDI_WIN10
     SDL_WindowData * data = (SDL_WindowData *)window->driverdata;
     bool isWindowActive = WINRT_IsCoreWindowActive(data->coreWindow.Get());
+	bool rememberMode = false;
+
+	const char *hint = SDL_GetHint(SDL_HINT_WINRT_REMEMBER_WINDOW_FULLSCREEN_PREFERENCE);
+	if (hint) {
+		if (*hint == '1') {
+			rememberMode = true;
+		}
+	}
+
     if (isWindowActive) {
         if (fullscreen) {
-            if (!data->appView->IsFullScreenMode) {
-                data->appView->TryEnterFullScreenMode();    // TODO, WinRT: return failure (to caller?) from TryEnterFullScreenMode()
-            }
+			if (!data->appView->IsFullScreenMode) {
+				if (data->appView->TryEnterFullScreenMode() == true) {
+					if (rememberMode == true) {
+						data->appView->PreferredLaunchWindowingMode = ApplicationViewWindowingMode::FullScreen;
+					}
+				} else {
+					// TODO, WinRT: return failure (to caller?) from TryEnterFullScreenMode()
+				}
+			}
         } else {
             if (data->appView->IsFullScreenMode) {
                 data->appView->ExitFullScreenMode();
+
+				if (rememberMode == true) {
+					data->appView->PreferredLaunchWindowingMode = ApplicationViewWindowingMode::Auto;
+				}
             }
         }
     }
@@ -835,6 +857,90 @@ WINRT_SuspendScreenSaver(_THIS)
             displayRequest->RequestRelease();
         }
     }
+}
+
+int
+WINRT_GetDisplayDPI(_THIS, SDL_VideoDisplay * sdl_display, float * ddpi, float * hdpi, float * vdpi)
+{
+	DisplayInformation ^ inf = DisplayInformation::GetForCurrentView();
+
+	*hdpi = inf->RawDpiX;
+	*vdpi = inf->RawDpiY;
+	switch (inf->ResolutionScale)
+	{
+	case ResolutionScale::Scale100Percent:
+		*ddpi = 100;
+		break;
+
+	case ResolutionScale::Scale120Percent:
+		*ddpi = 120;
+		break;
+
+	case ResolutionScale::Scale125Percent:
+		*ddpi = 125;
+		break;
+
+	case ResolutionScale::Scale140Percent:
+		*ddpi = 140;
+		break;
+
+	case ResolutionScale::Scale150Percent:
+		*ddpi = 150;
+		break;
+
+	case ResolutionScale::Scale160Percent:
+		*ddpi = 160;
+		break;
+
+	case ResolutionScale::Scale175Percent:
+		*ddpi = 175;
+		break;
+
+	case ResolutionScale::Scale180Percent:
+		*ddpi = 180;
+		break;
+
+	case ResolutionScale::Scale200Percent:
+		*ddpi = 200;
+		break;
+
+	case ResolutionScale::Scale225Percent:
+		*ddpi = 225;
+		break;
+
+	case ResolutionScale::Scale250Percent:
+		*ddpi = 250;
+		break;
+
+	case ResolutionScale::Scale300Percent:
+		*ddpi = 300;
+		break;
+
+	case ResolutionScale::Scale350Percent:
+		*ddpi = 350;
+		break;
+
+	case ResolutionScale::Scale400Percent:
+		*ddpi = 400;
+		break;
+
+	case ResolutionScale::Scale450Percent:
+		*ddpi = 450;
+		break;
+
+	case ResolutionScale::Scale500Percent:
+		*ddpi = 500;
+		break;
+
+	case ResolutionScale::Invalid:
+	default:
+		*ddpi = 0;
+	}
+	//	*ddpi = inf->ResolutionScale;
+
+	SDL_Log("Densities: H=%.1f V=%.1f D=%.1f\n", *hdpi, *vdpi, *ddpi);
+
+	return 0;
 }
 
 #endif /* SDL_VIDEO_DRIVER_WINRT */
