@@ -25,6 +25,8 @@
 #include "SDL_assert.h"
 #include "SDL_uikitmodes.h"
 
+#include <sys/utsname.h>
+
 @implementation SDL_DisplayData
 
 @synthesize uiscreen;
@@ -306,6 +308,92 @@ UIKit_QuitModes(_THIS)
             }
         }
     }
+}
+
+NSString *machineName()
+{
+    struct utsname systemInfo;
+    if (uname(&systemInfo) < 0) {
+        return nil;
+    } else {
+        return [NSString stringWithCString:systemInfo.machine
+                              encoding:NSUTF8StringEncoding];
+    }
+}
+
+// detects iPad mini by machine id
+BOOL isIpadMini()
+{
+
+    NSString *machName = machineName();
+    if (machName == nil) return NO;
+
+    BOOL isMini = NO;
+    if (    [machName isEqualToString:@"iPad2,5"]
+         || [machName isEqualToString:@"iPad2,6"]
+         || [machName isEqualToString:@"iPad2,7"]
+         || [machName isEqualToString:@"iPad4,4"]
+         || [machName isEqualToString:@"iPad4,5"]
+         || [machName isEqualToString:@"iPad4,6"]
+         || [machName isEqualToString:@"iPad4,7"]
+         || [machName isEqualToString:@"iPad4,8"]
+         || [machName isEqualToString:@"iPad4,9"]
+         || [machName isEqualToString:@"iPad5,1"]
+         || [machName isEqualToString:@"iPad5,2"])
+    {
+        isMini = YES;
+    }
+    return isMini;
+}
+
+// detects iPhone 6 plus and iPhone 6s plus
+BOOL isIPhone6Plus()
+{
+
+    NSString *machName = machineName();
+    if (machName == nil) return NO;
+
+    BOOL isIPhone6Plus = NO;
+    if (    [machName isEqualToString:@"iPhone7,1"]
+         || [machName isEqualToString:@"iPhone8,2"])
+    {
+        isIPhone6Plus = YES;
+    }
+    return isIPhone6Plus;
+}
+
+int 
+UIKit_GetDisplayDPI(_THIS, SDL_VideoDisplay * display, float * ddpi, float * hdpi, float * vdpi)
+{
+	float scale = 1;
+	if ([[UIScreen mainScreen] respondsToSelector:@selector(scale)]) {
+		scale = [[UIScreen mainScreen] scale];
+	}
+	
+	float dpi;
+	if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
+		dpi = 132;
+	} else if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPhone) {
+		dpi = 163;
+	} else {
+		dpi = 160;
+	}
+	
+	if (isIpadMini() == YES)
+	{
+		dpi = 163;
+	}
+	
+	if (isIPhone6Plus() == YES)
+	{
+		dpi = 133;
+	}
+	
+	*ddpi = scale;
+	*hdpi = dpi;
+	*vdpi = dpi;
+	
+	return 0;
 }
 
 #endif /* SDL_VIDEO_DRIVER_UIKIT */

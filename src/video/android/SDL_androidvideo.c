@@ -45,6 +45,7 @@
 /* Initialization/Query functions */
 static int Android_VideoInit(_THIS);
 static void Android_VideoQuit(_THIS);
+static int Android_GetDisplayDPI(_THIS, SDL_VideoDisplay * display, float * ddpi, float * hdpi, float * vdpi);
 
 #include "../SDL_egl_c.h"
 /* GL functions (SDL_androidgl.c) */
@@ -122,6 +123,7 @@ Android_CreateDevice(int devindex)
     device->SetWindowTitle = Android_SetWindowTitle;
     device->DestroyWindow = Android_DestroyWindow;
     device->GetWindowWMInfo = Android_GetWindowWMInfo;
+    device->GetDisplayDPI = Android_GetDisplayDPI;
 
     device->free = Android_DeleteDevice;
 
@@ -221,6 +223,21 @@ Android_SetScreenResolution(int width, int height, Uint32 format, float rate)
     if (Android_Window) {
         SDL_SendWindowEvent(Android_Window, SDL_WINDOWEVENT_RESIZED, width, height);
     }
+}
+
+static int Android_GetDisplayDPI(_THIS, SDL_VideoDisplay * display, float * ddpi, float * hdpi, float * vdpi)
+{
+	float density;
+	int densityDpi;
+
+	if (Android_JNI_GetDisplayMetrics(&density, &densityDpi, hdpi, vdpi) == -1)
+	{
+		return -1;
+	}
+
+    *ddpi = (float) densityDpi;
+
+    return 0;
 }
 
 #endif /* SDL_VIDEO_DRIVER_ANDROID */

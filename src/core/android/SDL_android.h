@@ -69,6 +69,7 @@ void Android_JNI_PollInputDevices(void);
 
 /* Video */
 void Android_JNI_SuspendScreenSaver(SDL_bool suspend);
+int Android_JNI_GetDisplayMetrics(float *density, int *densityDpi, float *xdpi, float *ydpi);
 
 /* Touch support */
 int Android_JNI_GetTouchDeviceIds(int **ids);

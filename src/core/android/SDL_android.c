@@ -421,6 +421,32 @@ JNIEXPORT jstring JNICALL Java_org_libsdl_app_SDLActivity_nativeGetHint(JNIEnv* 
     return result;
 }
 
+void Android_JNI_HintCallback(void *userdata, const char *name, const char *oldValue, const char *newValue) {
+    JNIEnv *env = Android_JNI_GetEnv();
+
+    jobject callback = (jobject)userdata;
+   jclass cls = (*env)->GetObjectClass(env, callback);
+    jmethodID method = (*env)->GetMethodID(env, cls, "callback", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
+
+    jstring javaName     = (*env)->NewStringUTF(env, name);
+    jstring javaOldValue = (*env)->NewStringUTF(env, oldValue);
+    jstring javaNewValue = (*env)->NewStringUTF(env, newValue);
+
+    (*env)->CallVoidMethod(env, callback, method, javaName, javaOldValue, javaNewValue);
+
+    (*env)->DeleteLocalRef(env, javaName);
+    (*env)->DeleteLocalRef(env, javaOldValue);
+    (*env)->DeleteLocalRef(env, javaNewValue);
+}
+
+void Java_org_libsdl_app_SDLActivity_nativeAddHintCallback(JNIEnv* env, jclass cls, jstring name, jobject callback) {
+    const char *utfname = (*env)->GetStringUTFChars(env, name, NULL);
+
+    SDL_AddHintCallback(utfname, Android_JNI_HintCallback, (*env)->NewGlobalRef(env, callback));
+
+    (*env)->ReleaseStringUTFChars(env, name, utfname);    
+}
+
 /*******************************************************************************
              Functions called by SDL into Java
 *******************************************************************************/
@@ -1768,6 +1794,63 @@ const char * SDL_AndroidGetExternalStoragePath()
 jclass Android_JNI_GetActivityClass(void)
 {
     return mActivityClass;
+}
+
+int Android_JNI_GetDisplayMetrics(float *density, int *densityDpi, float *xdpi, float *ydpi)
+{
+    jmethodID mid;
+    jobject   context;
+    jclass    contextClass;
+    jobject   resources;
+    jclass    resourcesClass;
+    jobject   displayMetrics;
+    jclass    displayMetricsClass;
+    jfieldID  IDdensity;
+    jfieldID  IDdensityDpi;
+    jfieldID  IDxdpi;
+    jfieldID  IDydpi;
+
+    struct LocalReferenceHolder refs = LocalReferenceHolder_Setup(__FUNCTION__);
+
+    JNIEnv *env = Android_JNI_GetEnv();
+
+    if (!LocalReferenceHolder_Init(&refs, env)) {
+        LocalReferenceHolder_Cleanup(&refs);
+        return -1;
+    }
+
+    /* context = SDLActivity.getContext(); */
+    mid = (*env)->GetStaticMethodID(env, mActivityClass,
+            "getContext","()Landroid/content/Context;");
+    context = (*env)->CallStaticObjectMethod(env, mActivityClass, mid);
+    contextClass = (*env)->GetObjectClass(env, context);
+
+    mid = (*env)->GetMethodID(env, contextClass,
+    		"getResources", "()Landroid/content/res/Resources;");
+    resources = (*env)->CallObjectMethod(env, context, mid);
+
+    resourcesClass = (*env)->GetObjectClass(env, resources);
+    mid = (*env)->GetMethodID(env, resourcesClass,
+    		"getDisplayMetrics", "()Landroid/util/DisplayMetrics;");
+    displayMetrics = (*env)->CallObjectMethod(env, resources, mid);
+
+    displayMetricsClass = (*env)->GetObjectClass(env, displayMetrics);
+
+    IDdensity    = (*env)->GetFieldID(env, displayMetricsClass, "density", "F");
+    IDdensityDpi = (*env)->GetFieldID(env, displayMetricsClass, "densityDpi", "I");
+    IDxdpi       = (*env)->GetFieldID(env, displayMetricsClass, "xdpi", "F");
+    IDydpi       = (*env)->GetFieldID(env, displayMetricsClass, "ydpi", "F");
+
+    *density    = (float) ((*env)->GetFloatField  (env, displayMetrics, IDdensity));
+    *densityDpi = (int)   ((*env)->GetIntField  (env, displayMetrics, IDdensityDpi));
+    *xdpi       = (float) ((*env)->GetFloatField(env, displayMetrics, IDxdpi));
+    *ydpi       = (float) ((*env)->GetFloatField(env, displayMetrics, IDydpi));
+
+    __android_log_print(ANDROID_LOG_INFO, "SDL", "SDL display density: dens=%.2f dpi=%d x=%.2f y=%.2f!", *density, *densityDpi, *xdpi, *ydpi);
+
+    LocalReferenceHolder_Cleanup(&refs);
+
+    return 0;
 }
 
 #endif /* __ANDROID__ */
