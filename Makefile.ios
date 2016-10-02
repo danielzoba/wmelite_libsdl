@@ -1,0 +1,292 @@
+# Configuration for iPhone OS, making static libs
+# this will generate both iPhone (arm) and iPhoneSimulator (i686) libs
+
+TARGET = SDL2
+
+INCLUDE=-Iinclude -Isrc -Isrc/audio -Isrc/audio/coreaudio -Isrc/audio/dummy \
+-Isrc/dynapi -Isrc/events -Isrc/file/cocoa -Isrc/haptic -Isrc/joystick \
+-Isrc/joystick/iphoneos -Isrc/render -Isrc/render/opengles2 -Isrc/render/software \
+-Isrc/thread -Isrc/thread/pthread -Isrc/timer -Isrc/video -Isrc/video/dummy \
+-Isrc/video/uikit -Isrc/audio/coreaudio -Isrc/dynapi -Isrc/events \
+-Isrc/file/cocoa -Isrc/haptic -Isrc/joystick -Isrc/joystick/iphoneos \
+-Isrc/render -Isrc/render/opengles2 -Isrc/render/software -Isrc/video \
+-Isrc/video/dummy -Isrc/video/uikit -I.
+
+SRCS=\
+	./src/timer/unix/SDL_systimer.c \
+	./src/timer/SDL_timer.c \
+	./src/stdlib/SDL_string.c \
+	./src/audio/dummy/SDL_dummyaudio.c \
+	./src/audio/SDL_audio.c \
+	./src/audio/SDL_audiocvt.c \
+	./src/audio/SDL_audiotypecvt.c \
+	./src/audio/SDL_mixer.c \
+	./src/audio/SDL_wave.c \
+	./src/cpuinfo/SDL_cpuinfo.c \
+	./src/events/SDL_events.c \
+	./src/events/SDL_keyboard.c \
+	./src/dynapi/SDL_dynapi.c \
+	./src/events/SDL_mouse.c \
+	./src/events/SDL_quit.c \
+	./src/events/SDL_windowevents.c \
+	./src/file/SDL_rwops.c \
+	./src/SDL_error.c \
+	./src/SDL.c \
+	./src/thread/pthread/SDL_syscond.c \
+	./src/thread/pthread/SDL_sysmutex.c \
+	./src/thread/pthread/SDL_syssem.c \
+	./src/thread/pthread/SDL_systhread.c \
+	./src/thread/SDL_thread.c \
+	./src/stdlib/SDL_getenv.c \
+	./src/stdlib/SDL_iconv.c \
+	./src/stdlib/SDL_malloc.c \
+	./src/stdlib/SDL_qsort.c \
+	./src/stdlib/SDL_stdlib.c \
+	./src/video/SDL_blit.c \
+	./src/video/SDL_blit_0.c \
+	./src/video/SDL_blit_1.c \
+	./src/video/SDL_blit_A.c \
+	./src/video/SDL_blit_auto.c \
+	./src/video/SDL_blit_copy.c \
+	./src/video/SDL_blit_N.c \
+	./src/video/SDL_blit_slow.c \
+	./src/video/SDL_bmp.c \
+	./src/video/SDL_pixels.c \
+	./src/video/SDL_rect.c \
+	./src/video/SDL_RLEaccel.c \
+	./src/video/SDL_stretch.c \
+	./src/video/SDL_surface.c \
+	./src/video/SDL_video.c \
+	./src/video/dummy/SDL_nullevents.c \
+	./src/video/dummy/SDL_nullvideo.c \
+	./src/joystick/SDL_joystick.c \
+	./src/loadso/dummy/SDL_sysloadso.c \
+	./src/haptic/dummy/SDL_syshaptic.c \
+	./src/haptic/SDL_haptic.c \
+	./src/video/SDL_fillrect.c \
+	./src/SDL_assert.c \
+	./src/power/SDL_power.c \
+	./src/video/SDL_clipboard.c \
+	./src/events/SDL_clipboardevents.c \
+	./src/events/SDL_gesture.c \
+	./src/events/SDL_touch.c \
+	./src/atomic/SDL_atomic.c \
+	./src/atomic/SDL_spinlock.c \
+	./src/render/SDL_render.c \
+	./src/render/SDL_yuv_mmx.c \
+	./src/render/SDL_yuv_sw.c \
+	./src/render/software/SDL_blendfillrect.c \
+	./src/render/software/SDL_blendline.c \
+	./src/render/software/SDL_blendpoint.c \
+	./src/render/software/SDL_drawline.c \
+	./src/render/software/SDL_drawpoint.c \
+	./src/video/dummy/SDL_nullframebuffer.c \
+	./src/render/software/SDL_render_sw.c \
+	./src/render/opengles/SDL_render_gles.c \
+	./src/SDL_hints.c \
+	./src/render/opengles2/SDL_render_gles2.c \
+	./src/render/opengles2/SDL_shaders_gles2.c \
+	./src/SDL_log.c \
+	./src/audio/coreaudio/SDL_coreaudio.c \
+	./src/render/software/SDL_rotate.c \
+	./src/events/SDL_dropevents.c \
+	./src/joystick/SDL_gamecontroller.c \
+	./src/thread/pthread/SDL_systls.c
+
+MSRCS=\
+	./src/video/uikit/SDL_uikitevents.m \
+	./src/video/uikit/SDL_uikitopengles.m \
+	./src/video/uikit/SDL_uikitvideo.m \
+	./src/video/uikit/SDL_uikitview.m \
+	./src/video/uikit/SDL_uikitwindow.m \
+	./src/video/uikit/SDL_uikitopenglview.m \
+	./src/video/uikit/SDL_uikitappdelegate.m \
+	./src/power/uikit/SDL_syspower.m \
+	./src/joystick/iphoneos/SDL_sysjoystick.m \
+	./src/file/cocoa/SDL_rwopsbundlesupport.m \
+	./src/video/uikit/SDL_uikitviewcontroller.m \
+	./src/video/uikit/SDL_uikitmodes.m \
+	./src/video/uikit/SDL_uikitmessagebox.m \
+	./src/filesystem/cocoa/SDL_sysfilesystem.m
+
+INSTALLDIR_HEADERS=libSDL2/include/
+INSTALLDIR_LIBRARY=libSDL2/libcombined/
+INSTALLDIR=`$(PLATFORM_CONFIG) --installdir`
+INSTALL_HEADERS=$(wildcard include/*.h)
+	
+ifeq ($(CUSTOM_PLATFORM_CONFIG),)
+PLATFORM_CONFIG=../../ios_platform_config.sh
+else
+PLATFORM_CONFIG=$(CUSTOM_PLATFORM_CONFIG)
+endif
+
+STD_CFLAGS_PHONE = `$(PLATFORM_CONFIG) --cflags`
+STD_CXXFLAGS_PHONE = `$(PLATFORM_CONFIG) --cxxflags`
+STD_COBJFLAGS_PHONE = `$(PLATFORM_CONFIG) --cobjflags`
+STD_CFLAGS_SIM = `$(PLATFORM_CONFIG) --cflags_sim`
+STD_CXXFLAGS_SIM = `$(PLATFORM_CONFIG) --cxxflags_sim`
+STD_COBJFLAGS_SIM = `$(PLATFORM_CONFIG) --cobjflags_sim`
+
+IPHONEOS_DEPLOYMENT_TARGET = `$(PLATFORM_CONFIG) --minversion`
+IPHONESIM_DEPLOYMENT_TARGET = `$(PLATFORM_CONFIG) --minversion`
+
+ARCH_SIM_I386 = i386
+ARCH_SIM_X86_64 = x86_64
+ARCH_PHONE_ARMV7 = armv7
+ARCH_PHONE_ARMV7S = armv7s
+ARCH_PHONE_ARM64 = arm64
+
+SDKROOT_SIM = `$(PLATFORM_CONFIG) --sysroot-sim`
+SDKROOT_PHONE = `$(PLATFORM_CONFIG) --sysroot-phone`
+
+EXTRA_CFLAGS_SIM   += $(INCLUDE)
+EXTRA_CFLAGS_PHONE += $(INCLUDE)
+SRCS_TO_COMPILE=$(SRCS)
+MSRCS_TO_COMPILE=$(MSRCS)
+
+EXTRA_CFLAGS_SIM += -isysroot $(SDKROOT_SIM)
+EXTRA_CFLAGS_SIM += -mios-simulator-version-min=$(IPHONESIM_DEPLOYMENT_TARGET)
+
+EXTRA_CFLAGS_PHONE += -isysroot $(SDKROOT_PHONE)
+EXTRA_CFLAGS_PHONE += -miphoneos-version-min=$(IPHONEOS_DEPLOYMENT_TARGET)
+
+AR_SIM = `$(PLATFORM_CONFIG) --ar`
+AR_PHONE = `$(PLATFORM_CONFIG) --ar`
+
+CC_SIM = `$(PLATFORM_CONFIG) --cc`
+CXX_SIM = `$(PLATFORM_CONFIG) --cxx`
+COBJ_SIM= `$(PLATFORM_CONFIG) --cxx`
+LIBTOOL_SIM = `$(PLATFORM_CONFIG) --libtool`
+CC_PHONE = `$(PLATFORM_CONFIG) --cc`
+CXX_PHONE = `$(PLATFORM_CONFIG) --cxx`
+COBJ_PHONE = `$(PLATFORM_CONFIG) --cxx`
+LIBTOOL_PHONE = `$(PLATFORM_CONFIG) --libtool`
+LIPO = `$(PLATFORM_CONFIG) --lipo`
+
+CFLAGS_SIM = $(STD_CFLAGS_SIM) $(EXTRA_CFLAGS_SIM)
+CXXFLAGS_SIM += $(STD_CXXFLAGS_SIM) $(EXTRA_CFLAGS_SIM)
+COBJFLAGS_SIM += $(STD_COBJFLAGS_SIM) -fobjc-arc $(EXTRA_CFLAGS_SIM)
+
+CFLAGS_PHONE = $(STD_CFLAGS_PHONE) $(EXTRA_CFLAGS_PHONE)
+CXXFLAGS_PHONE += $(STD_CXXFLAGS_PHONE) $(EXTRA_CFLAGS_PHONE)
+COBJFLAGS_PHONE += $(STD_COBJFLAGS_PHONE) -fobjc-arc $(EXTRA_CFLAGS_PHONE)
+
+STATICLIB = lib$(TARGET).a
+STATICLIB_SIM = lib$(TARGET)-iphonesimulator.a
+STATICLIB_PHONE = lib$(TARGET)-iphone.a
+
+.SUFFIXES: .o-i386 .o-x86_64 .o-armv7 .o-armv7s .o-arm64 .m
+MODULES_ARMV7 =  $(SRCS_TO_COMPILE:.c=.o-armv7) $(MSRCS_TO_COMPILE:.m=.o-armv7)
+MODULES_ARMV7 := $(MODULES_ARMV7:.cpp=.o-armv7)
+MODULES_ARMV7S =  $(SRCS_TO_COMPILE:.c=.o-armv7s) $(MSRCS_TO_COMPILE:.m=.o-armv7s)
+MODULES_ARMV7S := $(MODULES_ARMV7S:.cpp=.o-armv7s)
+MODULES_ARM64 =  $(SRCS_TO_COMPILE:.c=.o-arm64) $(MSRCS_TO_COMPILE:.m=.o-arm64)
+MODULES_ARM64 := $(MODULES_ARM64:.cpp=.o-arm64)
+MODULES_i386 = $(SRCS_TO_COMPILE:.c=.o-i386) $(MSRCS_TO_COMPILE:.m=.o-i386)
+MODULES_i386 := $(MODULES_i386:.cpp=.o-i386)
+MODULES_x86_64 = $(SRCS_TO_COMPILE:.c=.o-x86_64) $(MSRCS_TO_COMPILE:.m=.o-x86_64)
+MODULES_x86_64 := $(MODULES_x86_64:.cpp=.o-x86_64)
+
+default: all
+
+all: $(TARGET)
+
+echosettings:
+	echo $(MODULES_ARMV7)
+
+$(TARGET): $(STATICLIB_SIM) $(STATICLIB_PHONE)
+
+$(STATICLIB_SIM): $(STATICLIB_SIM)-i386 $(STATICLIB_SIM)-x86_64
+	$(LIPO) -create $(STATICLIB_SIM)-i386 $(STATICLIB_SIM)-x86_64 -output $(STATICLIB_SIM)
+
+$(STATICLIB_SIM)-i386: $(MODULES_i386)
+	$(LIBTOOL_SIM) -arch_only $(ARCH_SIM_I386) -o $@ $(MODULES_i386)
+
+$(STATICLIB_SIM)-x86_64: $(MODULES_x86_64)
+	$(LIBTOOL_SIM) -arch_only $(ARCH_SIM_X86_64) -o $@ $(MODULES_x86_64)
+
+.c.o-i386:
+	@echo " (CC-i386) $<"
+	@$(CC_SIM) -arch $(ARCH_SIM_I386) $(CFLAGS_SIM) -c $< -o $@
+
+.cpp.o-i386:
+	@echo " (C++-i386) $<"
+	@$(CXX_SIM) -arch $(ARCH_SIM_I386) $(CXXFLAGS_SIM) -c $< -o $@
+
+.m.o-i386:
+	@echo " (COBJ-i386) $<"
+	@$(COBJ_SIM) -arch $(ARCH_SIM_I386) $(COBJFLAGS_SIM) -c $< -o $@
+
+.c.o-x86_64:
+	@echo " (CC-x86_64) $<"
+	@$(CC_SIM) -arch $(ARCH_SIM_X86_64) $(CFLAGS_SIM) -c $< -o $@
+
+.cpp.o-x86_64:
+	@echo " (C++-x86_64) $<"
+	@$(CXX_SIM) -arch $(ARCH_SIM_X86_64) $(CXXFLAGS_SIM) -c $< -o $@
+
+.m.o-x86_64:
+	@echo " (COBJ-x86_64) $<"
+	@$(COBJ_SIM) -arch $(ARCH_SIM_X86_64) $(COBJFLAGS_SIM) -c $< -o $@
+
+$(STATICLIB_PHONE): $(STATICLIB_PHONE)-armv7 $(STATICLIB_PHONE)-armv7s $(STATICLIB_PHONE)-arm64
+	$(LIPO) -create $(STATICLIB_PHONE)-armv7 $(STATICLIB_PHONE)-armv7s $(STATICLIB_PHONE)-arm64 -output $(STATICLIB_PHONE)
+
+$(STATICLIB_PHONE)-armv7: $(MODULES_ARMV7)
+	$(LIBTOOL_PHONE) -arch_only $(ARCH_PHONE_ARMV7) -o $@ $(MODULES_ARMV7)
+
+$(STATICLIB_PHONE)-armv7s: $(MODULES_ARMV7S)
+	$(LIBTOOL_PHONE) -arch_only $(ARCH_PHONE_ARMV7S) -o $@ $(MODULES_ARMV7S)
+
+$(STATICLIB_PHONE)-arm64: $(MODULES_ARM64)
+	$(LIBTOOL_PHONE) -arch_only $(ARCH_PHONE_ARM64) -o $@ $(MODULES_ARM64)
+
+.c.o-armv7:
+	@echo " (CC-armv7) $<"
+	@$(CC_PHONE) -arch $(ARCH_PHONE_ARMV7) $(CFLAGS_PHONE) -c $< -o $@
+
+.cpp.o-armv7:
+	@echo " (C++-armv7) $<"
+	@$(CXX_PHONE) -arch $(ARCH_PHONE_ARMV7) $(CXXFLAGS_PHONE) -c $< -o $@
+
+.m.o-armv7:
+	@echo " (COBJ-armv7) $<"
+	@$(COBJ_PHONE) -arch $(ARCH_PHONE_ARMV7) $(COBJFLAGS_PHONE) -c $< -o $@
+
+.c.o-armv7s:
+	@echo " (CC-armv7s) $<"
+	@$(CC_PHONE) -arch $(ARCH_PHONE_ARMV7S) $(CFLAGS_PHONE) -c $< -o $@
+
+.cpp.o-armv7s:
+	@echo " (C++-armv7s) $<"
+	@$(CXX_PHONE) -arch $(ARCH_PHONE_ARMV7S) $(CXXFLAGS_PHONE) -c $< -o $@
+
+.m.o-armv7s:
+	@echo " (COBJ-armv7s) $<"
+	@$(COBJ_PHONE) -arch $(ARCH_PHONE_ARMV7S) $(COBJFLAGS_PHONE) -c $< -o $@
+
+.c.o-arm64:
+	@echo " (CC-arm64) $<"
+	@$(CC_PHONE) -arch $(ARCH_PHONE_ARM64) $(CFLAGS_PHONE) -c $< -o $@
+
+.cpp.o-arm64:
+	@echo " (C++-arm64) $<"
+	@$(CXX_PHONE) -arch $(ARCH_PHONE_ARM64) $(CXXFLAGS_PHONE) -c $< -o $@
+
+.m.o-arm64:
+	@echo " (COBJ-arm64) $<"
+	@$(COBJ_PHONE) -arch $(ARCH_PHONE_ARM64) $(COBJFLAGS_PHONE) -c $< -o $@
+
+combine_libs:
+	$(LIPO) -create `ls -1 $(STATICLIB_PHONE) 2>/dev/null || /bin/true` `ls -1 $(STATICLIB_SIM) 2>/dev/null || /bin/true` -output $(STATICLIB)
+	$(LIPO) -info $(STATICLIB)
+	
+install: combine_libs
+	mkdir -p $(INSTALLDIR)/$(INSTALLDIR_HEADERS)
+	mkdir -p $(INSTALLDIR)/$(INSTALLDIR_LIBRARY)
+	cp $(INSTALL_HEADERS) $(INSTALLDIR)/$(INSTALLDIR_HEADERS)
+	cp $(STATICLIB) $(INSTALLDIR)/$(INSTALLDIR_LIBRARY)
+	
+clean:
+	rm -f core Dist/*.* u2dtmp* $(MODULES_i386) $(MODULES_x86_64) $(MODULES_ARMV7) $(MODULES_ARMV7S) $(MODULES_ARM64) $(STATICLIB_SIM) $(STATICLIB_PHONE) $(STATICLIB_SIM)-i386 $(STATICLIB_SIM)-x86_64 $(STATICLIB_PHONE)-armv7 $(STATICLIB_PHONE)-armv7s $(STATICLIB_PHONE)-arm64
+
