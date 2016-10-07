@@ -39,6 +39,7 @@
 #include "SDL_androidmouse.h"
 #include "SDL_androidtouch.h"
 #include "SDL_androidwindow.h"
+#include "SDL_log.h"
 
 #define ANDROID_VID_DRIVER_NAME "Android"
 

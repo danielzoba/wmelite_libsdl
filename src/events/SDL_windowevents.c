@@ -26,7 +26,7 @@
 #include "SDL_events_c.h"
 #include "SDL_mouse_c.h"
 #include "../video/SDL_sysvideo.h"
-
+#include "SDL_log.h"
 
 static int
 RemovePendingResizedEvents(void * userdata, SDL_Event *event)
