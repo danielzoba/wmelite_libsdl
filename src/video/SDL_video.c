@@ -1105,12 +1105,17 @@ SDL_GetWindowDisplayMode(SDL_Window * window, SDL_DisplayMode * mode)
     }
 
     fullscreen_mode = window->fullscreen_mode;
+
+    SDL_Log("GetWindowDisplayMode(1): window->fullscreen_mode x=%d y=%d.\n", fullscreen_mode.w, fullscreen_mode.h);
+
     if (!fullscreen_mode.w) {
         fullscreen_mode.w = window->windowed.w;
     }
     if (!fullscreen_mode.h) {
         fullscreen_mode.h = window->windowed.h;
     }
+
+    SDL_Log("GetWindowDisplayMode(2): window->fullscreen_mode x=%d y=%d.\n", fullscreen_mode.w, fullscreen_mode.h);
 
     display = SDL_GetDisplayForWindow(window);
 
@@ -1122,6 +1127,8 @@ SDL_GetWindowDisplayMode(SDL_Window * window, SDL_DisplayMode * mode)
                                              &fullscreen_mode)) {
         return SDL_SetError("Couldn't find display mode match");
     }
+
+    SDL_Log("GetWindowDisplayMode(3): window->fullscreen_mode x=%d y=%d.\n", fullscreen_mode.w, fullscreen_mode.h);
 
     if (mode) {
         *mode = fullscreen_mode;
