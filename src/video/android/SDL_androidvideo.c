@@ -221,6 +221,7 @@ Android_SetScreenResolution(int width, int height, Uint32 format, float rate)
     }
 
     if (Android_Window) {
+    	SDL_Log("SDL_androidvideo resized event w=%d h=%d.\n", width, height);
         SDL_SendWindowEvent(Android_Window, SDL_WINDOWEVENT_RESIZED, width, height);
     }
 }

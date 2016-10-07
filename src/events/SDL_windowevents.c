@@ -37,6 +37,9 @@ RemovePendingResizedEvents(void * userdata, SDL_Event *event)
         event->window.event == SDL_WINDOWEVENT_RESIZED &&
         event->window.windowID == new_event->window.windowID) {
         /* We're about to post a new size event, drop the old one */
+
+    	SDL_Log("SDL_windowsevents resized event w=%d h=%d DROPPED!\n", event->window.data1, event->window.data2);
+
         return 0;
     }
     return 1;
@@ -51,7 +54,10 @@ RemovePendingSizeChangedEvents(void * userdata, SDL_Event *event)
         event->window.event == SDL_WINDOWEVENT_SIZE_CHANGED &&
         event->window.windowID == new_event->window.windowID) {
         /* We're about to post a new size event, drop the old one */
-        return 0;
+
+    	SDL_Log("SDL_windowsevents size changed event w=%d h=%d DROPPED!\n", event->window.data1, event->window.data2);
+
+    	return 0;
     }
     return 1;
 }
@@ -126,11 +132,13 @@ SDL_SendWindowEvent(SDL_Window * window, Uint8 windowevent, int data1,
         window->y = data2;
         break;
     case SDL_WINDOWEVENT_RESIZED:
+    	SDL_Log("SDL_windowsevents resized event w=%d h=%d.\n", data1, data2);
         if (!(window->flags & SDL_WINDOW_FULLSCREEN)) {
             window->windowed.w = data1;
             window->windowed.h = data2;
         }
         if (data1 == window->w && data2 == window->h) {
+        	SDL_Log("SDL_windowsevents resized event w=%d h=%d ignored (size did not change).\n", data1, data2);
             return 0;
         }
         window->w = data1;

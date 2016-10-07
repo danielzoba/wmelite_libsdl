@@ -1277,6 +1277,7 @@ SDL_UpdateFullscreenMode(SDL_Window * window, SDL_bool fullscreen)
 
                 /* Generate a mode change event here */
                 if (resized) {
+                	SDL_Log("SDL_video resized event w=%d h=%d.\n", fullscreen_mode.w, fullscreen_mode.h);
                     SDL_SendWindowEvent(other, SDL_WINDOWEVENT_RESIZED,
                                         fullscreen_mode.w, fullscreen_mode.h);
                 } else {
