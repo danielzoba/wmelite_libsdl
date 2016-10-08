@@ -39,7 +39,6 @@
 #include "SDL_androidmouse.h"
 #include "SDL_androidtouch.h"
 #include "SDL_androidwindow.h"
-#include "SDL_log.h"
 
 #define ANDROID_VID_DRIVER_NAME "Android"
 
@@ -222,7 +221,6 @@ Android_SetScreenResolution(int width, int height, Uint32 format, float rate)
     }
 
     if (Android_Window) {
-    	SDL_Log("SDL_androidvideo resized event w=%d h=%d.\n", width, height);
         SDL_SendWindowEvent(Android_Window, SDL_WINDOWEVENT_RESIZED, width, height);
 
         /* Force the current mode to match the resize otherwise the SDL_WINDOWEVENT_RESTORED event
