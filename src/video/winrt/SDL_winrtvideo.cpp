@@ -762,7 +762,10 @@ WINRT_SetWindowFullscreen(_THIS, SDL_Window * window, SDL_VideoDisplay * display
 				}
             }
         }
-    }
+	}
+	else {
+		successVal = -1;
+	}
     return successVal;
 #else
     return 0;
