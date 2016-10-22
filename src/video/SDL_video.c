@@ -1265,7 +1265,14 @@ SDL_UpdateFullscreenMode(SDL_Window * window, SDL_bool fullscreen)
                 }
 
                 if (_this->SetWindowFullscreen) {
+#ifdef __WINRT__
+                	if (_this->SetWindowFullscreen(_this, other, display, SDL_TRUE) != 0)
+                	{
+                		resized = SDL_FALSE;
+                	}
+#else
                     _this->SetWindowFullscreen(_this, other, display, SDL_TRUE);
+#endif
                 }
                 display->fullscreen_window = other;
 

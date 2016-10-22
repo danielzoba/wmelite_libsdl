@@ -81,7 +81,7 @@ static void WINRT_VideoQuit(_THIS);
 /* Window functions */
 static int WINRT_CreateWindow(_THIS, SDL_Window * window);
 static void WINRT_SetWindowSize(_THIS, SDL_Window * window);
-static void WINRT_SetWindowFullscreen(_THIS, SDL_Window * window, SDL_VideoDisplay * display, SDL_bool fullscreen);
+static int WINRT_SetWindowFullscreen(_THIS, SDL_Window * window, SDL_VideoDisplay * display, SDL_bool fullscreen);
 static void WINRT_DestroyWindow(_THIS, SDL_Window * window);
 static SDL_bool WINRT_GetWindowWMInfo(_THIS, SDL_Window * window, SDL_SysWMinfo * info);
 static int WINRT_GetDisplayDPI(_THIS, SDL_VideoDisplay * sdl_display, float * ddpi, float * hdpi, float * vdpi);
@@ -726,13 +726,14 @@ WINRT_SetWindowSize(_THIS, SDL_Window * window)
 #endif
 }
 
-void
+int
 WINRT_SetWindowFullscreen(_THIS, SDL_Window * window, SDL_VideoDisplay * display, SDL_bool fullscreen)
 {
 #if NTDDI_VERSION >= NTDDI_WIN10
     SDL_WindowData * data = (SDL_WindowData *)window->driverdata;
     bool isWindowActive = WINRT_IsCoreWindowActive(data->coreWindow.Get());
 	bool rememberMode = false;
+	int successVal = 0;
 
 	const char *hint = SDL_GetHint(SDL_HINT_WINRT_REMEMBER_WINDOW_FULLSCREEN_PREFERENCE);
 	if (hint) {
@@ -749,7 +750,7 @@ WINRT_SetWindowFullscreen(_THIS, SDL_Window * window, SDL_VideoDisplay * display
 						data->appView->PreferredLaunchWindowingMode = ApplicationViewWindowingMode::FullScreen;
 					}
 				} else {
-					// TODO, WinRT: return failure (to caller?) from TryEnterFullScreenMode()
+					successVal = -1;
 				}
 			}
         } else {
@@ -762,6 +763,9 @@ WINRT_SetWindowFullscreen(_THIS, SDL_Window * window, SDL_VideoDisplay * display
             }
         }
     }
+    return successVal;
+#else
+    return 0;
 #endif
 }
 
