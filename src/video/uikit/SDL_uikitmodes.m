@@ -310,6 +310,13 @@ UIKit_QuitModes(_THIS)
     }
 }
 
+// as of 2016, these are the different DPI values of ios devices:
+//
+// default iphone and ipod:               163 dpi (* scale factor 1..2)
+// big iphones (6 plus, 6s plus, 7 plus): 133 dpi (* scale factor 3)
+// default ipad:                          132 dpi (* scale factor 1..2)
+// ipad mini:                             163 dpi (* scale factor 1..2)
+
 NSString *machineName()
 {
     struct utsname systemInfo;
@@ -329,16 +336,16 @@ BOOL isIpadMini()
     if (machName == nil) return NO;
 
     BOOL isMini = NO;
-    if (    [machName isEqualToString:@"iPad2,5"]
+    if (    [machName isEqualToString:@"iPad2,5"]    // ipad mini variants
          || [machName isEqualToString:@"iPad2,6"]
          || [machName isEqualToString:@"iPad2,7"]
-         || [machName isEqualToString:@"iPad4,4"]
+         || [machName isEqualToString:@"iPad4,4"]    // ipad mini retina variants
          || [machName isEqualToString:@"iPad4,5"]
          || [machName isEqualToString:@"iPad4,6"]
-         || [machName isEqualToString:@"iPad4,7"]
+         || [machName isEqualToString:@"iPad4,7"]    // ipad mini 3 variants
          || [machName isEqualToString:@"iPad4,8"]
          || [machName isEqualToString:@"iPad4,9"]
-         || [machName isEqualToString:@"iPad5,1"]
+         || [machName isEqualToString:@"iPad5,1"]    // ipad mini 4 variants
          || [machName isEqualToString:@"iPad5,2"])
     {
         isMini = YES;
@@ -346,7 +353,7 @@ BOOL isIpadMini()
     return isMini;
 }
 
-// detects iPhone 6 plus and iPhone 6s plus
+// detects iPhone 6 plus, iPhone 6s plus and iphone 7 plus
 BOOL isIPhone6Plus()
 {
 
@@ -354,8 +361,10 @@ BOOL isIPhone6Plus()
     if (machName == nil) return NO;
 
     BOOL isIPhone6Plus = NO;
-    if (    [machName isEqualToString:@"iPhone7,1"]
-         || [machName isEqualToString:@"iPhone8,2"])
+    if (    [machName isEqualToString:@"iPhone7,1"]    // iphone 6 plus
+         || [machName isEqualToString:@"iPhone8,2"]    // iphone 6s plus
+         || [machName isEqualToString:@"iPhone9,2"]    // iphone 7 plus
+         || [machName isEqualToString:@"iPhone9,4"])   // iphone 7 plus
     {
         isIPhone6Plus = YES;
     }
@@ -376,8 +385,11 @@ UIKit_GetDisplayDPI(_THIS, SDL_VideoDisplay * display, float * ddpi, float * hdp
 	} else if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPhone) {
 		dpi = 163;
 	} else {
+		// could be unknown, apple tv, carplay, ... ???
 		dpi = 160;
 	}
+	
+	// exceptions
 	
 	if (isIpadMini() == YES)
 	{
