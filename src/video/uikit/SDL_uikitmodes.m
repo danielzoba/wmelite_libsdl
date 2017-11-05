@@ -310,12 +310,15 @@ UIKit_QuitModes(_THIS)
     }
 }
 
-// as of 2016, these are the different DPI values of ios devices:
+// good overview here: https://www.paintcodeapp.com/news/ultimate-guide-to-iphone-resolutions
 //
-// default iphone and ipod:               163 dpi (* scale factor 1..2)
-// big iphones (6 plus, 6s plus, 7 plus): 133 dpi (* scale factor 3)
-// default ipad:                          132 dpi (* scale factor 1..2)
-// ipad mini:                             163 dpi (* scale factor 1..2)
+// as of 2017, these are the different DPI values of ios devices:
+//
+// default iphone and ipod:                       163 dpi (* scale factor 1..2)
+// big iphones (6 plus, 6s plus, 7 plus, 8 plus): 133 dpi (* scale factor 3)
+// iphone X:                                      153 dpi (* scale factor 3)
+// default ipad (incl. ipad pro):                 132 dpi (* scale factor 1..2)
+// ipad mini:                                     163 dpi (* scale factor 1..2)
 
 NSString *machineName()
 {
@@ -353,7 +356,7 @@ BOOL isIpadMini()
     return isMini;
 }
 
-// detects iPhone 6 plus, iPhone 6s plus and iphone 7 plus
+// detects iPhone 6 plus, iPhone 6s plus, iphone 7 plus and iphone 8 plus
 BOOL isIPhone6Plus()
 {
 
@@ -364,11 +367,29 @@ BOOL isIPhone6Plus()
     if (    [machName isEqualToString:@"iPhone7,1"]    // iphone 6 plus
          || [machName isEqualToString:@"iPhone8,2"]    // iphone 6s plus
          || [machName isEqualToString:@"iPhone9,2"]    // iphone 7 plus
-         || [machName isEqualToString:@"iPhone9,4"])   // iphone 7 plus
+         || [machName isEqualToString:@"iPhone9,4"]    // iphone 7 plus
+         || [machName isEqualToString:@"iPhone10,2"]    // iphone 8 plus
+         || [machName isEqualToString:@"iPhone10,5"])   // iphone 8 plus
     {
         isIPhone6Plus = YES;
     }
     return isIPhone6Plus;
+}
+
+// detects iPhone X
+BOOL isIPhoneX()
+{
+
+    NSString *machName = machineName();
+    if (machName == nil) return NO;
+
+    BOOL isIPhoneX = NO;
+    if (    [machName isEqualToString:@"iPhone10,3"]    // iphone X
+         || [machName isEqualToString:@"iPhone10,6"])   // iphone X
+    {
+        isIPhoneX = YES;
+    }
+    return isIPhoneX;
 }
 
 int 
@@ -399,6 +420,11 @@ UIKit_GetDisplayDPI(_THIS, SDL_VideoDisplay * display, float * ddpi, float * hdp
 	if (isIPhone6Plus() == YES)
 	{
 		dpi = 133;
+	}
+	
+	if (isIPhoneX() == YES)
+	{
+		dpi = 153;
 	}
 	
 	*ddpi = scale;
