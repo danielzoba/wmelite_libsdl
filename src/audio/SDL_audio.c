@@ -1544,6 +1544,23 @@ SDL_UnlockAudio(void)
     SDL_UnlockAudioDevice(1);
 }
 
+static int
+SDL_IOSTryResumeAudioDevice(SDL_AudioDeviceID devid)
+{
+    SDL_AudioDevice *device = get_audio_device(devid);
+    if (device) {
+        return current_audio.impl.IOSTryResumeAudioDevice(device);
+    }
+
+    return -1;
+}
+
+int SDLCALL SDL_IOSTryResumeAudio(void)
+{
+	return SDL_IOSTryResumeAudioDevice(1);
+}
+
+
 void
 SDL_CloseAudioDevice(SDL_AudioDeviceID devid)
 {

@@ -278,17 +278,25 @@ static int open_capture_devices = 0;
 static void interruption_begin(_THIS)
 {
     if (this != NULL && this->hidden->audioQueue != NULL) {
+        OSStatus result;
+        
         this->hidden->interrupted = SDL_TRUE;
-        AudioQueuePause(this->hidden->audioQueue);
+        result = AudioQueuePause(this->hidden->audioQueue);
     }
 }
 
 static void interruption_end(_THIS)
 {
     if (this != NULL && this->hidden != NULL && this->hidden->audioQueue != NULL
-    && this->hidden->interrupted
-    && AudioQueueStart(this->hidden->audioQueue, NULL) == AVAudioSessionErrorCodeNone) {
-        this->hidden->interrupted = SDL_FALSE;
+    	&& this->hidden->interrupted)
+    {
+    	OSStatus result;
+    	
+    	result = AudioQueueStart(this->hidden->audioQueue, NULL);
+    	
+    	if (result == AVAudioSessionErrorCodeNone) {
+        	this->hidden->interrupted = SDL_FALSE;
+        }
     }
 }
 
@@ -861,12 +869,25 @@ COREAUDIO_Deinitialize(void)
 }
 
 static int
+COREAUDIO_TryResumeAudioDevice(_THIS)
+{
+	interruption_end(this);
+	if (this->hidden->interrupted == SDL_FALSE)
+	{
+		return 0;
+	}
+	
+	return -1;
+}
+
+static int
 COREAUDIO_Init(SDL_AudioDriverImpl * impl)
 {
     /* Set the function pointers */
     impl->OpenDevice = COREAUDIO_OpenDevice;
     impl->CloseDevice = COREAUDIO_CloseDevice;
     impl->Deinitialize = COREAUDIO_Deinitialize;
+    impl->IOSTryResumeAudioDevice = COREAUDIO_TryResumeAudioDevice;
 
 #if MACOSX_COREAUDIO
     impl->DetectDevices = COREAUDIO_DetectDevices;

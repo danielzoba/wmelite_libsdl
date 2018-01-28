@@ -394,6 +394,13 @@ extern DECLSPEC void SDLCALL SDL_PauseAudioDevice(SDL_AudioDeviceID dev,
 /* @} *//* Pause audio functions */
 
 /**
+ * Resuming audio when app resumes sometimes does not work using the builtin
+ * notifications. Make this functionality available externally.
+ *
+ */
+extern DECLSPEC int SDLCALL SDL_IOSTryResumeAudio(void);
+
+/**
  *  This function loads a WAVE from the data source, automatically freeing
  *  that source if \c freesrc is non-zero.  For example, to load a WAVE file,
  *  you could do:
