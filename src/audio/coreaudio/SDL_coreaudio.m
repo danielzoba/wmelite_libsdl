@@ -778,12 +778,17 @@ COREAUDIO_OpenDevice(_THIS, void *handle, const char *devname, int iscapture)
         return -1;
     }
 
+	// check if disabling fixes strange issues with iphone X
+	
+#if 0
     /* Stop CoreAudio from doing expensive audio rate conversion */
     @autoreleasepool {
         AVAudioSession* session = [AVAudioSession sharedInstance];
         [session setPreferredSampleRate:this->spec.freq error:nil];
         this->spec.freq = (int)session.sampleRate;
     }
+#endif    
+    
 #endif
 
     /* Setup a AudioStreamBasicDescription with the requested format */
