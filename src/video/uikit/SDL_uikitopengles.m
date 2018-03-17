@@ -34,6 +34,8 @@
 #include "SDL_loadso.h"
 #include <dlfcn.h>
 
+#include "SDL_log.h"
+
 @interface SDLEAGLContext : EAGLContext
 
 /* The OpenGL ES context owns a view / drawable. */
@@ -170,6 +172,12 @@ UIKit_GL_CreateContext(_THIS, SDL_Window * window)
 #ifdef __IPHONE_8_0
             if ([data.uiwindow.screen respondsToSelector:@selector(nativeScale)]) {
                 scale = data.uiwindow.screen.nativeScale;
+                
+#ifdef DEBUG_OVERRIDE_SIMULATOR_VALUES            
+            scale = 2.608;
+            SDL_Log("overwrite native scale: %f", (float) scale);
+#endif
+ 
             } else
 #endif
             {

@@ -25,6 +25,8 @@
 #include "SDL_assert.h"
 #include "SDL_uikitmodes.h"
 
+#include "SDL_log.h"
+
 #include <sys/utsname.h>
 
 @implementation SDL_DisplayData
@@ -206,14 +208,33 @@ UIKit_GetDisplayModes(_THIS, SDL_VideoDisplay * display)
          * 1242x2208 (414x736@3x), so we should use the native scale. */
         if ([data.uiscreen respondsToSelector:@selector(nativeScale)]) {
             scale = data.uiscreen.nativeScale;
+
+#ifdef DEBUG_OVERRIDE_SIMULATOR_VALUES            
+            scale = 2.608;
+            SDL_Log("overwrite native scale: %f", (float) scale);
+#endif
+ 
         }
 #endif
 
         for (UIScreenMode *uimode in availableModes) {
             /* The size of a UIScreenMode is in pixels, but we deal exclusively
              * in points (except in SDL_GL_GetDrawableSize.) */
+             
             int w = (int)(uimode.size.width / scale);
             int h = (int)(uimode.size.height / scale);
+
+#ifdef DEBUG_OVERRIDE_SIMULATOR_VALUES            
+			w = 1920;
+			h = 1080;
+             
+            SDL_Log("Overwritten screen size in pixels: w=%d h=%d.", w, h);
+
+			w = w / scale;
+			h = h / scale;
+			
+			SDL_Log("Overwritten screen size in points: w=%d h=%d.", w, h);
+#endif
 
             /* Make sure the width/height are oriented correctly */
             if (isLandscape != (w > h)) {
@@ -396,6 +417,11 @@ int
 UIKit_GetDisplayDPI(_THIS, SDL_VideoDisplay * display, float * ddpi, float * hdpi, float * vdpi)
 {
 	float scale = 1;
+	
+	// although for the iphones 6/7/8 plus the "nativeScale" property would be correct,
+	// the hard-coded values are chosen such that the "normal" scale is still correct
+	// and delivers the proper DPI values
+	
 	if ([[UIScreen mainScreen] respondsToSelector:@selector(scale)]) {
 		scale = [[UIScreen mainScreen] scale];
 	}
