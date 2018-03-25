@@ -203,13 +203,18 @@ UIKit_GetDisplayModes(_THIS, SDL_VideoDisplay * display)
         availableModes = data.uiscreen.availableModes;
 #endif
 
-#ifdef __IPHONE_8_0
+// #ifdef __IPHONE_8_0
+
+// Disable this here because it reports incorrect modes (too big screen).
+// It is ok for opengles where it assures that the render size is equal to
+// the display resolution to avoid another scaling step, but not here.
+#if 0
         /* The UIScreenMode of an iPhone 6 Plus should be 1080x1920 rather than
          * 1242x2208 (414x736@3x), so we should use the native scale. */
         if ([data.uiscreen respondsToSelector:@selector(nativeScale)]) {
             scale = data.uiscreen.nativeScale;
 
-#ifdef DEBUG_OVERRIDE_SIMULATOR_VALUES            
+#ifdef DEBUG_OVERRIDE_SIMULATOR_SCALE_VALUES            
             scale = 2.608;
             SDL_Log("overwrite native scale: %f", (float) scale);
 #endif
@@ -224,7 +229,7 @@ UIKit_GetDisplayModes(_THIS, SDL_VideoDisplay * display)
             int w = (int)(uimode.size.width / scale);
             int h = (int)(uimode.size.height / scale);
 
-#ifdef DEBUG_OVERRIDE_SIMULATOR_VALUES            
+#ifdef DEBUG_OVERRIDE_SIMULATOR_RESOLUTION_VALUES            
 			w = 1920;
 			h = 1080;
              

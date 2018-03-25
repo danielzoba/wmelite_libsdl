@@ -48,7 +48,9 @@ extern int UIKit_GetDisplayUsableBounds(_THIS, SDL_VideoDisplay * display, SDL_R
 // uncomment if you want to test with values reported from iphone plus models
 // because simulator does not take nativeScale into account
 
-// #define DEBUG_OVERRIDE_SIMULATOR_VALUES
+// #define DEBUG_OVERRIDE_SIMULATOR_SCALE_VALUES
+// #define DEBUG_OVERRIDE_SIMULATOR_RESOLUTION_VALUES
+
 
 extern int UIKit_GetDisplayDPI(_THIS, SDL_VideoDisplay * display, float * ddpi, float * hdpi, float * vdpi);
 

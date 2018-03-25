@@ -173,7 +173,7 @@ UIKit_GL_CreateContext(_THIS, SDL_Window * window)
             if ([data.uiwindow.screen respondsToSelector:@selector(nativeScale)]) {
                 scale = data.uiwindow.screen.nativeScale;
                 
-#ifdef DEBUG_OVERRIDE_SIMULATOR_VALUES            
+#ifdef DEBUG_OVERRIDE_SIMULATOR_SCALE_VALUES            
             scale = 2.608;
             SDL_Log("overwrite native scale: %f", (float) scale);
 #endif
