@@ -1,0 +1,2 @@
+#define SDL_REVISION "hg-341:7cb6d343296d"
+#define SDL_REVISION_NUMBER 341
