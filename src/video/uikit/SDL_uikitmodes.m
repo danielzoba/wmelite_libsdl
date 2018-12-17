@@ -411,8 +411,12 @@ BOOL isIPhoneX()
 
     BOOL isIPhoneX = NO;
     if (    [machName isEqualToString:@"iPhone10,3"]    // iphone X
-         || [machName isEqualToString:@"iPhone10,6"])   // iphone X
+         || [machName isEqualToString:@"iPhone10,6"]    // iphone X
+         || [machName isEqualToString:@"iPhone11,2"]    // iphone XS
+         || [machName isEqualToString:@"iPhone11,4"]    // iphone XS Max
+         || [machName isEqualToString:@"iPhone11,6"])   // iphone XS Max  
     {
+    	// note that iphone XR is excluded (covered by standard dpi value)
         isIPhoneX = YES;
     }
     return isIPhoneX;
@@ -429,12 +433,19 @@ UIKit_GetDisplayDPI(_THIS, SDL_VideoDisplay * display, float * ddpi, float * hdp
 	
 	if ([[UIScreen mainScreen] respondsToSelector:@selector(scale)]) {
 		scale = [[UIScreen mainScreen] scale];
+		
+		// up to now, supported phones will report "2.0" or "3.0" ("plus" models and "X")
+		// and tablets will always return "2.0"
+		
+		// "1.0" was only valid before the "high resolution display" era 
 	}
 	
 	float dpi;
 	if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
+		// all "normal" ipads have 264 dpi
 		dpi = 132;
 	} else if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPhone) {
+		// all older and smaller iphones have 326 dpi
 		dpi = 163;
 	} else {
 		// could be unknown, apple tv, carplay, ... ???
@@ -445,16 +456,19 @@ UIKit_GetDisplayDPI(_THIS, SDL_VideoDisplay * display, float * ddpi, float * hdp
 	
 	if (isIpadMini() == YES)
 	{
+		// mini ipads have 326 dpi
 		dpi = 163;
 	}
 	
 	if (isIPhone6Plus() == YES)
 	{
+		// "plus" phones have 401 dpi
 		dpi = 133;
 	}
 	
 	if (isIPhoneX() == YES)
 	{
+		// most of the X phones have 458 dpi 
 		dpi = 153;
 	}
 	
