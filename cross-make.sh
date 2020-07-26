@@ -5,7 +5,7 @@ PREFIX=/usr/
 #    TARGET=`basename $0 -make.sh`
 #fi
 #if [ "$TARGET" = "" -o "$TARGET" = "cross" ]; then
-TARGET=i586-mingw32msvc
+TARGET=i686-w64-mingw32
 #fi
 #PATH="$PREFIX/bin:$PREFIX/$TARGET/bin:$PATH"
 #export PATH
