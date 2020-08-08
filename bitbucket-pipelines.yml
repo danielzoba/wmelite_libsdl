@@ -13,7 +13,7 @@ pipelines:
         script:
           - mkdir -p build/mingw64/
           - cd build/mingw64/
-          - cmake -DCMAKE_TOOLCHAIN_FILE=/toolchain-mingw64.cmake ../../
+          - cmake -DCMAKE_TOOLCHAIN_FILE=/toolchain-mingw64.cmake -DVIDEO_OPENGLES=0 ../../
           - make
     - step:
         name: Clang build
